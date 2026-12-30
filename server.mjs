@@ -41,7 +41,10 @@ const REUSE_TASK = process.env.DOUBAO_REUSE_TASK !== '0';
 // Every knob can be overridden from the bundle config's `env` block.
 const ENDPOINT = process.env.DOUBAO_CDP || 'http://127.0.0.1:9225';
 const BADGE_PORT = Number(process.env.DOUBAO_BADGE_PORT || 9226);
-const CHAT_PAGE = 'doubao-chat/chat';
+// Doubao (豆包) uses doubao-chat/chat; Doubao Work (豆包工作) uses
+// doubaowork-chat/chat. Accept both so the same bridge serves either app.
+const CHAT_PAGES = ['doubao-chat/chat', 'doubaowork-chat/chat'];
+const isChatPage = (url) => CHAT_PAGES.some((p) => String(url || '').includes(p));
 
 // Self-healing: when the debugging port disappeared (Doubao was restarted without
 // the flag, or auto-updated), restart it ourselves instead of failing every tool
@@ -114,7 +117,7 @@ async function listTargets() {
 }
 
 function pickPage(targets) {
-  return targets.find((t) => t.type === 'page' && t.url.includes(CHAT_PAGE))
+  return targets.find((t) => t.type === 'page' && isChatPage(t.url))
     || targets.find((t) => t.type === 'page' && t.url.includes('doubao-launcher'));
 }
 
